@@ -1,3 +1,68 @@
+# AGENTS.md
+
+## Project Details
+
+- Framework: Next.js (App Router)
+- Language: TypeScript
+- Styling: Tailwind CSS
+- UI Library: shadcn/ui
+- Forms & Mutations: Next.js Server Actions
+- Validation: Zod
+
+## Project Structure
+
+Follow feature-based organization and existing project conventions.
+
+```text
+src/
+├── app/              # Routes and layouts
+├── components/
+│   ├── ui/           # shadcn components
+│   └── shared/       # Reusable components
+├── features/         # Feature-specific components, schemas and types
+└── lib/              # Shared utilities
+```
+
+Keep business logic, UI and route handling separate. Avoid unnecessary files and folders.
+
+## Development Guidelines
+
+- Prefer Server Components by default.
+- Use Client Components only when necessary.
+- Use shadcn/ui for UI components.
+- Use Tailwind CSS for styling.
+- Use Server Actions for form submissions and mutations.
+- Keep Server Actions in separate action files.
+- Use FormData for form handling.
+- Validate all submitted data on the server using Zod.
+- Keep validation schemas separate from UI components.
+- Prefer server-side data handling over unnecessary client-side fetching.
+- Use React state only when actual interactivity requires it.
+- Keep components reusable and focused on a single responsibility.
+
+## Clean Code Rules
+
+- Use strict TypeScript; avoid `any`.
+- Follow consistent naming conventions.
+- Avoid duplicated code.
+- Avoid unnecessary abstractions, hooks and dependencies.
+- Keep functions small and readable.
+- Separate business logic from presentation.
+- Reuse existing components and utilities.
+- Handle errors explicitly.
+- Avoid redundant comments.
+- Follow existing project patterns before introducing new ones.
+- Do not modify unrelated functionality.
+- Use shadcn styling from global css like example colour -primary and sizeheading.
+- Keep it simple and slim 
+- for components that needs to have a defiend dimension dont hard code width and height to them use a wrapper componet like div and give dimesnion to it
+- use semantic html tags as much as possible
+- make compoents reusable 
+
+## Core Principle
+
+Keep the implementation simple, maintainable and consistent. Prefer built-in Next.js functionality and existing shadcn components over unnecessary custom solutions. Do not over-engineer.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
