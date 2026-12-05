@@ -58,6 +58,7 @@ Keep business logic, UI and route handling separate. Avoid unnecessary files and
 - for components that needs to have a defiend dimension dont hard code width and height to them use a wrapper componet like div and give dimesnion to it
 - use semantic html tags as much as possible
 - make compoents reusable 
+- use only shadcn componet dont create new custom componet for those already offered by shadcn
 
 ## Core Principle
 
