@@ -1,14 +1,8 @@
 import Image from "next/image";
+import Link from "next/link";
 import { ClipboardCheck, Files, UsersRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { LoginForm } from "@/components/login-form";
+import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 const workspaceAreas = [
   {
@@ -49,9 +43,17 @@ export default function Home() {
       <div className="mx-auto flex min-h-screen max-w-7xl flex-col px-5 sm:px-8 lg:px-12">
         <header className="flex items-center justify-between py-6 sm:py-8">
           <Brand />
-          <span className="rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600">
-            Internal operations
-          </span>
+          <nav aria-label="Main navigation" className="flex items-center gap-3">
+            <span className="hidden rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-600 sm:inline-flex">
+              Internal operations
+            </span>
+            <Link
+              className="rounded-lg bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+              href="/dealer-application"
+            >
+              Dealership application
+            </Link>
+          </nav>
         </header>
 
         <div className="grid flex-1 items-center gap-12 py-8 lg:grid-cols-[minmax(0,1fr)_minmax(360px,440px)] lg:gap-20 lg:py-12">
@@ -99,42 +101,7 @@ export default function Home() {
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="space-y-5 px-6 pb-6 sm:px-8">
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700" htmlFor="email">
-                  Username
-                </label>
-                <input
-                  autoComplete="username"
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-700 focus:ring-4 focus:ring-slate-100"
-                  id="email"
-                  name="email"
-                  placeholder="Enter Username"
-                  type="text"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <label className="text-sm font-medium text-slate-700" htmlFor="password">
-                  Password
-                </label>
-                <input
-                  autoComplete="current-password"
-                  className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-700 focus:ring-4 focus:ring-slate-100"
-                  id="password"
-                  name="password"
-                  placeholder="Enter your password"
-                  type="password"
-                />
-              </div>
-
-              <Button
-                className="h-11 w-full rounded-lg bg-[#f5c400] font-semibold text-slate-950 hover:bg-[#e7b800]"
-                type="button"
-              >
-                Sign in
-              </Button>
-            </CardContent>
+            <LoginForm />
 
             <CardFooter className="items-start gap-3 border-t border-slate-100 bg-slate-50/80 px-6 py-4 text-left sm:px-8">
               <UsersRound aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-500" />
