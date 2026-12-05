@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, FileUp, Info } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileUp, Info, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   CompletionScreen,
   TransitionScreen,
@@ -170,62 +172,96 @@ function AddressFields({ prefix, title }) {
   );
 }
 
-function BusinessHistoryTable() {
-  const years = ["Year 1", "Year 2", "Year 3", "Year 4"];
+function BusinessHistoryCard({ index, canRemove, onRemove }) {
+  const businessNumber = index + 1;
+
   return (
-    <div className="space-y-3">
-      <div>
-        <h3 className="text-sm font-semibold text-slate-900">Existing business details</h3>
-        <p className="mt-1 text-xs leading-5 text-slate-500">
-          Add present business details and annual turnover for up to four financial years.
-        </p>
-      </div>
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
-        <table className="w-full min-w-[900px] border-collapse text-left text-sm">
-          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <tr>
-              {[
-                "Nature of business",
-                "Business name",
-                "Constitution",
-                "Starting year",
-                "Managed by",
-                ...years.map((year) => `Turnover ${year}`),
-              ].map((heading) => (
-                <th className="px-3 py-3" key={heading} scope="col">
-                  {heading}
-                </th>
+    <div className="flex items-center gap-2">
+      <Card className="min-w-0 flex-1 gap-0 rounded-xl border border-slate-200 bg-white py-0 shadow-none">
+        <CardHeader className="flex-row items-center justify-between border-b border-slate-100 px-4 py-4 sm:px-5">
+          <div>
+            <CardTitle className="text-sm font-semibold text-slate-900">
+              Business {businessNumber}
+            </CardTitle>
+            <p className="mt-1 text-xs text-slate-500">Business details and turnover history</p>
+          </div>
+          <span className="flex size-8 items-center justify-center rounded-full bg-amber-50 text-xs font-semibold text-amber-800">
+            {String(businessNumber).padStart(2, "0")}
+          </span>
+        </CardHeader>
+        <CardContent className="space-y-5 px-4 py-4 sm:px-5 sm:py-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={"business-nature-" + businessNumber}>Nature of business</Label>
+              <Input
+                id={"business-nature-" + businessNumber}
+                name={"business-nature-" + businessNumber}
+              />
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={"business-name-" + businessNumber}>Business name</Label>
+              <Input
+                id={"business-name-" + businessNumber}
+                name={"business-name-" + businessNumber}
+              />
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={"business-constitution-" + businessNumber}>Constitution</Label>
+              <Input
+                id={"business-constitution-" + businessNumber}
+                name={"business-constitution-" + businessNumber}
+              />
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={"business-start-year-" + businessNumber}>Year established</Label>
+              <Input
+                id={"business-start-year-" + businessNumber}
+                name={"business-start-year-" + businessNumber}
+              />
+            </div>
+            <div className="min-w-0 space-y-2">
+              <Label htmlFor={"business-manager-" + businessNumber}>Managed by</Label>
+              <Input
+                id={"business-manager-" + businessNumber}
+                name={"business-manager-" + businessNumber}
+              />
+            </div>
+          </div>
+          <div>
+            <h4 className="text-xs font-semibold text-slate-700">Annual turnover</h4>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((year) => (
+                <div className="min-w-0 space-y-2" key={year}>
+                  <Label htmlFor={"business-turnover-" + year + "-" + businessNumber}>
+                    {"Financial year " + year}
+                  </Label>
+                  <Input
+                    id={"business-turnover-" + year + "-" + businessNumber}
+                    name={"business-turnover-" + year + "-" + businessNumber}
+                    placeholder="Amount"
+                  />
+                </div>
               ))}
-            </tr>
-          </thead>
-          <tbody>
-            {[0, 1, 2].map((row) => (
-              <tr className="border-t border-slate-200" key={row}>
-                {[
-                  "business-nature",
-                  "business-name",
-                  "business-constitution",
-                  "business-start-year",
-                  "business-manager",
-                  ...years.map((_, index) => `business-turnover-${index + 1}`),
-                ].map((field) => (
-                  <td className="min-w-32 px-2 py-2" key={field}>
-                    <input
-                      aria-label={`${field} row ${row + 1}`}
-                      className={inputClassName}
-                      name={`${field}-${row + 1}`}
-                    />
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+      {canRemove ? (
+        <Button
+          aria-label={"Remove business " + businessNumber}
+          className="size-9 shrink-0 self-center border border-slate-200 bg-white text-slate-500 hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700"
+          onClick={onRemove}
+          size="icon"
+          title="Remove this business"
+          type="button"
+          variant="outline"
+        >
+          <Trash2 aria-hidden="true" />
+        </Button>
+      ) : null}
     </div>
   );
 }
-
 function SiteDetails({ title, prefix, propertyStatus, onPropertyStatusChange }) {
   const propertyOptions = [
     { value: "owned", label: "Owned" },
@@ -290,39 +326,67 @@ function InvestmentFields() {
   );
 }
 
-function CompetitionTable() {
+function CompetitionTable({ rowCount, onAddRow, onRemoveRow }) {
   return (
-    <div className="overflow-x-auto rounded-xl border border-slate-200">
-      <table className="w-full min-w-[580px] border-collapse text-left text-sm">
-        <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <tr>
-            {["Company", "Dealership name", "Average monthly sales (units)"].map((heading) => (
-              <th className="px-3 py-3" key={heading} scope="col">
-                {heading}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {[0, 1, 2].map((row) => (
-            <tr className="border-t border-slate-200" key={row}>
-              {["company", "dealership", "monthly-sales"].map((field) => (
-                <td className="min-w-40 px-2 py-2" key={field}>
-                  <input
-                    aria-label={`${field} row ${row + 1}`}
-                    className={inputClassName}
-                    name={`competition-${field}-${row + 1}`}
-                  />
-                </td>
+    <div className="space-y-3">
+      <div className="overflow-x-auto rounded-xl border border-slate-200">
+        <table className="w-full min-w-[680px] border-collapse text-left text-sm">
+          <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <tr>
+              {["Company", "Dealership name", "Average monthly sales (units)"].map((heading) => (
+                <th className="px-3 py-3" key={heading} scope="col">
+                  {heading}
+                </th>
               ))}
+              <th className="w-12 px-2 py-3">
+                <span className="sr-only">Remove row</span>
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {Array.from({ length: rowCount }, (_, row) => (
+              <tr className="border-t border-slate-200" key={row}>
+                {["company", "dealership", "monthly-sales"].map((field) => (
+                  <td className="min-w-40 px-2 py-2" key={field}>
+                    <input
+                      aria-label={field.replaceAll("-", " ") + " row " + (row + 1)}
+                      className={inputClassName}
+                      name={"competition-" + field + "-" + (row + 1)}
+                    />
+                  </td>
+                ))}
+                <td className="px-2 py-2">
+                  {rowCount > 1 ? (
+                    <Button
+                      aria-label={"Remove competition row " + (row + 1)}
+                      className="size-9 text-slate-500 hover:bg-rose-50 hover:text-rose-700"
+                      onClick={() => onRemoveRow(row)}
+                      size="icon"
+                      title="Remove this dealership"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 aria-hidden="true" />
+                    </Button>
+                  ) : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <Button
+        className="h-10 border-slate-300 bg-white text-slate-700"
+        onClick={onAddRow}
+        type="button"
+        variant="outline"
+      >
+        <Plus aria-hidden="true" />
+        Add row
+      </Button>
     </div>
   );
 }
-
 function SalesTable() {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200">
@@ -505,18 +569,64 @@ export function DealershipRequirementsStep() {
   );
 }
 
-export function ExistingBusinessStep() {
+export function ExistingBusinessStep({
+  businessCount,
+  newBusinessOwner,
+  onAddBusiness,
+  onNewBusinessOwnerChange,
+  onRemoveBusiness,
+}) {
   return (
     <Section
       description="Add current and previous business experience, including annual turnover."
       number="03"
       title="Existing business details"
     >
-      <BusinessHistoryTable />
+      <div className="space-y-4">
+        <p className="text-xs leading-5 text-slate-500">
+          If you are a new business owner, leave these details blank. Add a separate card for each
+          current or previous business you want to include.
+        </p>
+        <div className="flex items-start gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+          <input
+            checked={newBusinessOwner}
+            className="mt-0.5 size-4 accent-amber-500"
+            id="new-business-owner"
+            name="new-business-owner"
+            onChange={(event) => onNewBusinessOwnerChange(event.target.checked)}
+            type="checkbox"
+            value="true"
+          />
+          <Label
+            className="cursor-pointer text-sm leading-5 text-slate-700"
+            htmlFor="new-business-owner"
+          >
+            I am a new business owner and do not have previous business details to add.
+          </Label>
+        </div>
+        <div className="space-y-4" hidden={newBusinessOwner}>
+          {Array.from({ length: businessCount }, (_, index) => (
+            <BusinessHistoryCard
+              canRemove={businessCount > 1}
+              index={index}
+              key={index}
+              onRemove={() => onRemoveBusiness(index)}
+            />
+          ))}
+          <Button
+            className="h-10 border-slate-300 bg-white text-slate-700"
+            onClick={onAddBusiness}
+            type="button"
+            variant="outline"
+          >
+            <Plus aria-hidden="true" />
+            Add another business
+          </Button>
+        </div>
+      </div>
     </Section>
   );
 }
-
 export function InfrastructureStep({
   showroomStatus,
   setShowroomStatus,
@@ -557,18 +667,25 @@ export function InvestmentStep() {
   );
 }
 
-export function CompetitionStep() {
+export function CompetitionStep({
+  competitionRowCount,
+  onAddCompetitionRow,
+  onRemoveCompetitionRow,
+}) {
   return (
     <Section
       description="List nearby competing dealerships and their estimated monthly sales."
       number="06"
       title="Competition information"
     >
-      <CompetitionTable />
+      <CompetitionTable
+        onAddRow={onAddCompetitionRow}
+        onRemoveRow={onRemoveCompetitionRow}
+        rowCount={competitionRowCount}
+      />
     </Section>
   );
 }
-
 export function ExpectedSalesStep() {
   return (
     <Section
@@ -810,12 +927,17 @@ export function DealerApplicationForm() {
   const [validationErrors, setValidationErrors] = useState([]);
   const [showroomStatus, setShowroomStatus] = useState("");
   const [workshopStatus, setWorkshopStatus] = useState("");
+  const [businessCount, setBusinessCount] = useState(1);
+  const [competitionRowCount, setCompetitionRowCount] = useState(1);
+  const [newBusinessOwner, setNewBusinessOwner] = useState(false);
   const formRef = useRef(null);
   const transitionTimerRef = useRef(null);
 
   useEffect(() => {
     let savedDraft = null;
     let hasSavedValues = false;
+    let savedBusinessCount = 1;
+    let savedCompetitionRowCount = 1;
 
     try {
       savedDraft = JSON.parse(window.localStorage.getItem(draftStorageKey) || "null");
@@ -827,30 +949,64 @@ export function DealerApplicationForm() {
         );
 
       if (hasSavedValues) {
-        const elements = formRef.current?.elements;
-        if (elements) {
-          for (const element of elements) {
-            if (!element.name || element.type === "file" || !(element.name in values)) continue;
-            const savedValue = values[element.name];
-            if (element.type === "checkbox" || element.type === "radio") {
-              element.checked = Array.isArray(savedValue) && savedValue.includes(element.value);
-            } else {
-              element.value = savedValue;
-            }
-          }
-        }
+        const savedBusinessIndexes = Object.entries(values).flatMap(([name, value]) => {
+          const index = name.match(
+            /^business-(?:nature|name|constitution|start-year|manager)-([0-9]+)$/,
+          )?.[1];
+          return index && String(value || "").trim() ? [Number(index)] : [];
+        });
+        const savedTurnoverIndexes = Object.entries(values).flatMap(([name, value]) => {
+          const index = name.match(/^business-turnover-[0-9]+-([0-9]+)$/)?.[1];
+          return index && String(value || "").trim() ? [Number(index)] : [];
+        });
+        const savedCompetitionIndexes = Object.entries(values).flatMap(([name, value]) => {
+          const row = name.match(
+            /^competition-(?:company|dealership|monthly-sales)-([0-9]+)$/,
+          )?.[1];
+          return row && String(value || "").trim() ? [Number(row)] : [];
+        });
+        savedCompetitionRowCount = Math.max(
+          1,
+          Number(savedDraft.competitionRowCount || 1),
+          ...savedCompetitionIndexes,
+        );
+        savedBusinessCount = Math.max(
+          1,
+          Number(savedDraft.businessCount || 1),
+          ...savedBusinessIndexes,
+          ...savedTurnoverIndexes,
+        );
       }
     } catch {
       savedDraft = null;
       hasSavedValues = false;
     }
 
+    let valuesRestoreFrame;
     const restoreFrame = window.requestAnimationFrame(() => {
       if (hasSavedValues) {
-        setCurrentStep(Math.min(Math.max(savedDraft.currentStep || 0, 0), steps.length - 1));
-        setShowroomStatus(savedDraft.values["showroom-property-status"] || "");
-        setWorkshopStatus(savedDraft.values["workshop-property-status"] || "");
-        setScreen("form");
+        setBusinessCount(savedBusinessCount);
+        setCompetitionRowCount(savedCompetitionRowCount);
+        valuesRestoreFrame = window.requestAnimationFrame(() => {
+          const values = savedDraft.values;
+          const elements = formRef.current?.elements;
+          if (elements) {
+            for (const element of elements) {
+              if (!element.name || element.type === "file" || !(element.name in values)) continue;
+              const savedValue = values[element.name];
+              if (element.type === "checkbox" || element.type === "radio") {
+                element.checked = Array.isArray(savedValue) && savedValue.includes(element.value);
+              } else {
+                element.value = savedValue;
+              }
+            }
+          }
+          setCurrentStep(Math.min(Math.max(savedDraft.currentStep || 0, 0), steps.length - 1));
+          setShowroomStatus(values["showroom-property-status"] || "");
+          setWorkshopStatus(values["workshop-property-status"] || "");
+          setNewBusinessOwner(values["new-business-owner"]?.includes("true") || false);
+          setScreen("form");
+        });
       } else {
         setScreen("welcome");
       }
@@ -858,11 +1014,16 @@ export function DealerApplicationForm() {
 
     return () => {
       window.cancelAnimationFrame(restoreFrame);
+      if (valuesRestoreFrame) window.cancelAnimationFrame(valuesRestoreFrame);
       window.clearTimeout(transitionTimerRef.current);
     };
   }, []);
 
-  const storeDraft = (stepIndex = currentStep) => {
+  const storeDraft = (
+    stepIndex = currentStep,
+    businessCountToSave = businessCount,
+    competitionCountToSave = competitionRowCount,
+  ) => {
     const elements = formRef.current?.elements;
     if (!elements) return;
 
@@ -895,13 +1056,162 @@ export function DealerApplicationForm() {
       }
       window.localStorage.setItem(
         draftStorageKey,
-        JSON.stringify({ currentStep: stepIndex, values }),
+        JSON.stringify({
+          currentStep: stepIndex,
+          businessCount: businessCountToSave,
+          competitionRowCount: competitionCountToSave,
+          values,
+        }),
       );
     } catch {
       // The form remains usable when browser storage is unavailable or full.
     }
   };
 
+  const addBusiness = () => {
+    const nextCount = businessCount + 1;
+    setBusinessCount(nextCount);
+    storeDraft(currentStep, nextCount);
+  };
+
+  const addCompetitionRow = () => {
+    const nextCount = competitionRowCount + 1;
+    setCompetitionRowCount(nextCount);
+    storeDraft(currentStep, businessCount, nextCount);
+  };
+
+  const removeCompetitionRow = (removedIndex) => {
+    if (competitionRowCount <= 1) return;
+
+    const elements = formRef.current?.elements;
+    if (!elements) return;
+
+    const currentValues = {};
+    for (const element of elements) {
+      if (
+        !element.name ||
+        element.type === "file" ||
+        element.type === "button" ||
+        element.type === "submit"
+      )
+        continue;
+      if (element.type === "checkbox" || element.type === "radio") {
+        if (!currentValues[element.name]) currentValues[element.name] = [];
+        if (element.checked) currentValues[element.name].push(element.value);
+      } else {
+        currentValues[element.name] = element.value;
+      }
+    }
+
+    const nextValues = {};
+    for (const [name, value] of Object.entries(currentValues)) {
+      const match = name.match(/^(competition-(?:company|dealership|monthly-sales))-([0-9]+)$/);
+      if (!match) {
+        nextValues[name] = value;
+        continue;
+      }
+      const rowNumber = Number(match[2]);
+      if (rowNumber === removedIndex + 1) continue;
+      nextValues[rowNumber > removedIndex + 1 ? match[1] + "-" + (rowNumber - 1) : name] = value;
+    }
+
+    const nextCount = competitionRowCount - 1;
+    setCompetitionRowCount(nextCount);
+    try {
+      window.localStorage.setItem(
+        draftStorageKey,
+        JSON.stringify({
+          currentStep,
+          businessCount,
+          competitionRowCount: nextCount,
+          values: nextValues,
+        }),
+      );
+    } catch {
+      // The form remains usable when browser storage is unavailable or full.
+    }
+
+    window.requestAnimationFrame(() => {
+      const nextElements = formRef.current?.elements;
+      if (!nextElements) return;
+      for (const element of nextElements) {
+        if (!element.name || element.type === "file" || !(element.name in nextValues)) continue;
+        const savedValue = nextValues[element.name];
+        if (element.type === "checkbox" || element.type === "radio") {
+          element.checked = Array.isArray(savedValue) && savedValue.includes(element.value);
+        } else {
+          element.value = savedValue;
+        }
+      }
+    });
+  };
+  const removeBusiness = (removedIndex) => {
+    if (businessCount <= 1) return;
+
+    const elements = formRef.current?.elements;
+    if (!elements) return;
+
+    const currentValues = {};
+    for (const element of elements) {
+      if (
+        !element.name ||
+        element.type === "file" ||
+        element.type === "button" ||
+        element.type === "submit"
+      )
+        continue;
+      if (element.type === "checkbox" || element.type === "radio") {
+        if (!currentValues[element.name]) currentValues[element.name] = [];
+        if (element.checked) currentValues[element.name].push(element.value);
+      } else {
+        currentValues[element.name] = element.value;
+      }
+    }
+
+    const nextValues = {};
+    for (const [name, value] of Object.entries(currentValues)) {
+      const match = name.match(
+        /^(business-(?:nature|name|constitution|start-year|manager)|business-turnover-[0-9]+)-([0-9]+)$/,
+      );
+      if (!match) {
+        nextValues[name] = value;
+        continue;
+      }
+      const cardNumber = Number(match[2]);
+      if (cardNumber === removedIndex + 1) continue;
+      nextValues[cardNumber > removedIndex + 1 ? match[1] + "-" + (cardNumber - 1) : name] = value;
+    }
+
+    const nextCount = businessCount - 1;
+    setBusinessCount(nextCount);
+    try {
+      window.localStorage.setItem(
+        draftStorageKey,
+        JSON.stringify({
+          currentStep,
+          businessCount: nextCount,
+          competitionRowCount,
+          values: nextValues,
+        }),
+      );
+    } catch {
+      // The form remains usable when browser storage is unavailable or full.
+    }
+
+    window.requestAnimationFrame(() => {
+      const nextElements = formRef.current?.elements;
+      if (!nextElements) return;
+      for (const element of nextElements) {
+        if (!element.name || element.type === "file" || !(element.name in nextValues)) continue;
+        const savedValue = nextValues[element.name];
+        if (element.type === "checkbox" || element.type === "radio") {
+          element.checked = Array.isArray(savedValue) && savedValue.includes(element.value);
+        } else {
+          element.value = savedValue;
+        }
+      }
+    });
+  };
   const transitionTo = (stepIndex, nextScreen, message) => {
     window.clearTimeout(transitionTimerRef.current);
     setValidationErrors([]);
@@ -1043,6 +1353,14 @@ export function DealerApplicationForm() {
             <div hidden={index !== currentStep} key={step.id}>
               <div className="mt-5">
                 <step.Component
+                  businessCount={businessCount}
+                  competitionRowCount={competitionRowCount}
+                  onAddCompetitionRow={addCompetitionRow}
+                  onRemoveCompetitionRow={removeCompetitionRow}
+                  newBusinessOwner={newBusinessOwner}
+                  onAddBusiness={addBusiness}
+                  onNewBusinessOwnerChange={setNewBusinessOwner}
+                  onRemoveBusiness={removeBusiness}
                   setShowroomStatus={setShowroomStatus}
                   setWorkshopStatus={setWorkshopStatus}
                   showroomStatus={showroomStatus}
