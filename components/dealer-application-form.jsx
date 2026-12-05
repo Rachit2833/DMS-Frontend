@@ -1,15 +1,22 @@
 "use client";
 
-import { useState } from "react";
-import { FileUp, Info } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, FileUp, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  CompletionScreen,
+  TransitionScreen,
+  WelcomeScreen,
+} from "@/components/dealer-application/screens";
+import { validateApplicationStep } from "@/lib/dealer-application-validation";
 
 const inputClassName =
   "h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-700 focus:ring-4 focus:ring-slate-100";
 const selectClassName = `${inputClassName} appearance-none`;
 const textareaClassName =
   "min-h-28 w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-slate-700 focus:ring-4 focus:ring-slate-100";
+const draftStorageKey = "zelio-dealer-application-draft-v1";
 
 function Field({ label, htmlFor, hint, children, className = "" }) {
   return (
@@ -439,197 +446,641 @@ function DocumentsSection({ showroomStatus, workshopStatus }) {
   );
 }
 
+export function ApplicantDetailsStep() {
+  return (
+    <Section
+      description="Tell us about the applicant business and the people behind it."
+      number="01"
+      title="Applicant details"
+    >
+      <ChoiceGroup
+        label="Structure of applicant"
+        name="applicant-structure"
+        options={[
+          "Proprietorship",
+          "Partnership firm",
+          "LLP",
+          "Private limited company",
+          "Public limited company",
+        ]}
+        type="radio"
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField id="applicant-business-name" label="Applicant / business name" />
+        <TextField id="applicant-proprietor-name" label="Proprietor name" />
+        <TextField id="applicant-partners" label="Partner names and profit-sharing ratios" />
+        <TextField
+          id="applicant-directors-shareholders"
+          label="Directors / shareholders and shareholding"
+        />
+      </div>
+      <AddressFields prefix="registered-office" title="Registered office address" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <TextField id="contact-telephone" label="Telephone" />
+        <TextField id="contact-mobile" label="Mobile" />
+        <TextField id="contact-email" label="Email address" />
+        <TextField id="applicant-gstin" label="GSTIN" />
+      </div>
+    </Section>
+  );
+}
+
+export function DealershipRequirementsStep() {
+  return (
+    <Section
+      description="Select the product range and territory for which dealership is sought."
+      number="02"
+      title="Dealership requirements"
+    >
+      <ChoiceGroup
+        label="Dealership requirement type"
+        name="product-range"
+        options={["3-wheeler · E-rickshaw", "2-wheeler · E-scooter"]}
+      />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <TextField id="territory-district" label="Territory district" />
+        <TextField id="territory-state" label="Territory state" />
+      </div>
+    </Section>
+  );
+}
+
+export function ExistingBusinessStep() {
+  return (
+    <Section
+      description="Add current and previous business experience, including annual turnover."
+      number="03"
+      title="Existing business details"
+    >
+      <BusinessHistoryTable />
+    </Section>
+  );
+}
+
+export function InfrastructureStep({
+  showroomStatus,
+  setShowroomStatus,
+  workshopStatus,
+  setWorkshopStatus,
+}) {
+  return (
+    <Section
+      description="Provide dimensions, facility readiness, and property status for both sites."
+      number="04"
+      title="Proposed dealership infrastructure"
+    >
+      <SiteDetails
+        onPropertyStatusChange={setShowroomStatus}
+        prefix="showroom"
+        propertyStatus={showroomStatus}
+        title="Proposed showroom site"
+      />
+      <SiteDetails
+        onPropertyStatusChange={setWorkshopStatus}
+        prefix="workshop"
+        propertyStatus={workshopStatus}
+        title="Proposed workshop site"
+      />
+    </Section>
+  );
+}
+
+export function InvestmentStep() {
+  return (
+    <Section
+      description="Estimate the proposed investment and where the investment will come from."
+      number="05"
+      title="Investment plan"
+    >
+      <InvestmentFields />
+    </Section>
+  );
+}
+
+export function CompetitionStep() {
+  return (
+    <Section
+      description="List nearby competing dealerships and their estimated monthly sales."
+      number="06"
+      title="Competition information"
+    >
+      <CompetitionTable />
+    </Section>
+  );
+}
+
+export function ExpectedSalesStep() {
+  return (
+    <Section
+      description="Estimate annual unit sales for the first three financial years."
+      number="07"
+      title="Expected sales"
+    >
+      <SalesTable />
+    </Section>
+  );
+}
+
+export function BusinessPlanStep() {
+  return (
+    <Section
+      description="Share your planned launch timeline and view of the local market."
+      number="08"
+      title="Business plan"
+    >
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextAreaField
+          id="business-launch-timeline"
+          label="Time required to establish and start operations"
+        />
+        <TextAreaField id="business-reason" label="Why do you want to take a Zelio dealership?" />
+        <TextAreaField id="business-challenges" label="Major challenges in your market" />
+        <TextAreaField id="business-opportunities" label="Major opportunities in your market" />
+        <TextAreaField
+          id="business-success-plan"
+          label="How will you make your dealership successful?"
+        />
+        <TextAreaField id="business-additional-info" label="Additional information" />
+      </div>
+    </Section>
+  );
+}
+
+export function ComplianceStep() {
+  return (
+    <Section
+      description="Confirm the facilities and operating commitments you can meet."
+      number="09"
+      title="Compliance and proposed location"
+    >
+      <ChoiceGroup
+        label="Proposed location characteristics"
+        name="location-characteristics"
+        options={[
+          "Near an automobile / EV showroom cluster (within 300 metres)",
+          "Front row / prime main road location",
+          "Approach road / secondary main road location",
+          "Middle city / residential-commercial mixed zone",
+          "Outer city / peripheral area location",
+        ]}
+      />
+      <ChoiceGroup
+        label="Applicant confirmations"
+        name="applicant-confirmations"
+        options={[
+          "Sufficient space and infrastructure are available at the proposed site.",
+          "Willing to deposit the mutually agreed security amount.",
+          "Willing to meet minimum order and stock requirements.",
+        ]}
+      />
+      <TextField id="compliance-available-area" label="Available site area (sq. ft.)" />
+    </Section>
+  );
+}
+
+export function DocumentsStep({ showroomStatus, workshopStatus }) {
+  return <DocumentsSection showroomStatus={showroomStatus} workshopStatus={workshopStatus} />;
+}
+
+export function DeclarationStep() {
+  return (
+    <Section
+      description="Confirm the declaration details for this dealership application."
+      number="11"
+      title="Declaration"
+    >
+      <p className="border-l-2 border-amber-400 bg-amber-50/70 px-4 py-4 text-sm leading-6 text-slate-600">
+        I / We declare that the information provided in this application is true and complete to the
+        best of my / our knowledge, and acknowledge that supporting documents may be requested
+        during the review.
+      </p>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <TextField id="declaration-place" label="Place" />
+        <TextField id="declaration-date" label="Date" type="date" />
+        <TextField id="declaration-name" label="Name of applicant / signatory" />
+        <TextField id="declaration-designation" label="Designation" />
+      </div>
+      <TextField id="declaration-signature" label="Signature and seal (signatory name)" />
+    </Section>
+  );
+}
+
+const steps = [
+  {
+    id: "applicant",
+    title: "Applicant details",
+    shortTitle: "Applicant",
+    description: "Tell us about the applicant business and the people behind it.",
+    transitionMessage: "Moving to applicant details...",
+    help: "Enter the legal business name and registered office details. Add partner or director details when they apply to your business structure.",
+    Component: ApplicantDetailsStep,
+  },
+  {
+    id: "requirements",
+    title: "Dealership requirements",
+    shortTitle: "Requirements",
+    description: "Choose the product range and territory for your dealership.",
+    transitionMessage: "Moving to your dealership requirements...",
+    help: "Choose the vehicle category you want to represent and the district and state where you plan to operate.",
+    Component: DealershipRequirementsStep,
+  },
+  {
+    id: "business",
+    title: "Existing business details",
+    shortTitle: "Business",
+    description: "Share your current business history and annual turnover.",
+    transitionMessage: "Moving to your business profile...",
+    help: "If you already run a business, share its details and turnover history. Leave rows blank if they do not apply.",
+    Component: ExistingBusinessStep,
+  },
+  {
+    id: "infrastructure",
+    title: "Proposed dealership infrastructure",
+    shortTitle: "Sites",
+    description: "Describe the proposed showroom and workshop sites.",
+    transitionMessage: "Moving to your showroom and workshop details...",
+    help: "Describe the proposed showroom and workshop. Select whether each property is owned, rented, or planned.",
+    Component: InfrastructureStep,
+  },
+  {
+    id: "investment",
+    title: "Investment plan",
+    shortTitle: "Investment",
+    description: "Estimate the investment and how it will be funded.",
+    transitionMessage: "Moving to your investment plan...",
+    help: "Provide your best estimate of setup costs and how you expect to fund them. These are planning figures.",
+    Component: InvestmentStep,
+  },
+  {
+    id: "competition",
+    title: "Competition information",
+    shortTitle: "Competition",
+    description: "Tell us about nearby competing dealerships.",
+    transitionMessage: "Moving to competition information...",
+    help: "List nearby electric vehicle dealerships if you know of any. This helps explain the local market.",
+    Component: CompetitionStep,
+  },
+  {
+    id: "sales",
+    title: "Expected sales",
+    shortTitle: "Sales",
+    description: "Estimate annual sales for the first three financial years.",
+    transitionMessage: "Moving to your expected sales...",
+    help: "Estimate how many units you expect to sell in each financial year. Use your local market knowledge.",
+    Component: ExpectedSalesStep,
+  },
+  {
+    id: "plan",
+    title: "Business plan",
+    shortTitle: "Business plan",
+    description: "Describe your launch timeline and market opportunity.",
+    transitionMessage: "Moving to your business plan...",
+    help: "Tell us how you plan to open and serve customers in your area. Use simple, practical answers.",
+    Component: BusinessPlanStep,
+  },
+  {
+    id: "compliance",
+    title: "Compliance and proposed location",
+    shortTitle: "Location",
+    description: "Review the proposed location and operating commitments.",
+    transitionMessage: "Moving to location and compliance details...",
+    help: "Choose the description that best fits your site and confirm the commitments you can meet.",
+    Component: ComplianceStep,
+  },
+  {
+    id: "documents",
+    title: "Documents",
+    shortTitle: "Documents",
+    description: "Attach identity, business, and proposed-site documents.",
+    transitionMessage: "Moving to your supporting documents...",
+    help: "Upload clear copies of required documents. Optional documents can provide more context for your application.",
+    Component: DocumentsStep,
+  },
+  {
+    id: "declaration",
+    title: "Declaration",
+    shortTitle: "Declaration",
+    description: "Confirm the applicant details for this application preview.",
+    transitionMessage: "Moving to the declaration...",
+    help: "Enter the signatory details and review the declaration carefully before finishing this preview.",
+    Component: DeclarationStep,
+  },
+];
+
+const fieldLabels = {
+  "applicant-structure": "Applicant structure",
+  "applicant-business-name": "Applicant / business name",
+  "applicant-proprietor-name": "Proprietor name",
+  "applicant-partners": "Partner names and profit-sharing ratios",
+  "applicant-directors-shareholders": "Directors / shareholders",
+  "registered-office-street": "Registered office street / address",
+  "registered-office-city": "Registered office city / town",
+  "registered-office-district": "Registered office district",
+  "registered-office-state": "Registered office state",
+  "registered-office-pin": "Registered office PIN code",
+  "product-range": "Dealership requirement type",
+  "territory-district": "Territory district",
+  "territory-state": "Territory state",
+  "showroom-area": "Showroom area",
+  "showroom-property-status": "Showroom ownership status",
+  "showroom-address": "Showroom site address",
+  "workshop-area": "Workshop area",
+  "workshop-property-status": "Workshop ownership status",
+  "workshop-address": "Workshop site address",
+  "location-characteristics": "Proposed location",
+  "applicant-confirmations": "Applicant confirmations",
+  "compliance-available-area": "Available site area",
+  "document-aadhaar": "Aadhaar card",
+  "document-pan": "PAN card",
+  "document-gst": "GST certificate",
+  "document-site-layout": "Dimensioned showroom and workshop layout",
+  "document-property-ownership": "Property ownership documents",
+  "document-rent-agreement": "Rent agreement / lease",
+  "declaration-place": "Place",
+  "declaration-date": "Date",
+  "declaration-name": "Applicant / signatory name",
+  "declaration-designation": "Designation",
+  "declaration-signature": "Signature and seal",
+};
+
 export function DealerApplicationForm() {
+  const [screen, setScreen] = useState("loading");
+  const [currentStep, setCurrentStep] = useState(0);
+  const [transitionMessage, setTransitionMessage] = useState("");
+  const [validationErrors, setValidationErrors] = useState([]);
   const [showroomStatus, setShowroomStatus] = useState("");
   const [workshopStatus, setWorkshopStatus] = useState("");
+  const formRef = useRef(null);
+  const transitionTimerRef = useRef(null);
+
+  useEffect(() => {
+    let savedDraft = null;
+    let hasSavedValues = false;
+
+    try {
+      savedDraft = JSON.parse(window.localStorage.getItem(draftStorageKey) || "null");
+      const values = savedDraft?.values;
+      hasSavedValues =
+        values &&
+        Object.values(values).some((value) =>
+          Array.isArray(value) ? value.length > 0 : String(value || "").trim().length > 0,
+        );
+
+      if (hasSavedValues) {
+        const elements = formRef.current?.elements;
+        if (elements) {
+          for (const element of elements) {
+            if (!element.name || element.type === "file" || !(element.name in values)) continue;
+            const savedValue = values[element.name];
+            if (element.type === "checkbox" || element.type === "radio") {
+              element.checked = Array.isArray(savedValue) && savedValue.includes(element.value);
+            } else {
+              element.value = savedValue;
+            }
+          }
+        }
+      }
+    } catch {
+      savedDraft = null;
+      hasSavedValues = false;
+    }
+
+    const restoreFrame = window.requestAnimationFrame(() => {
+      if (hasSavedValues) {
+        setCurrentStep(Math.min(Math.max(savedDraft.currentStep || 0, 0), steps.length - 1));
+        setShowroomStatus(savedDraft.values["showroom-property-status"] || "");
+        setWorkshopStatus(savedDraft.values["workshop-property-status"] || "");
+        setScreen("form");
+      } else {
+        setScreen("welcome");
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(restoreFrame);
+      window.clearTimeout(transitionTimerRef.current);
+    };
+  }, []);
+
+  const storeDraft = (stepIndex = currentStep) => {
+    const elements = formRef.current?.elements;
+    if (!elements) return;
+
+    const values = {};
+    for (const element of elements) {
+      if (
+        !element.name ||
+        element.type === "file" ||
+        element.type === "button" ||
+        element.type === "submit"
+      ) {
+        continue;
+      }
+      if (element.type === "checkbox" || element.type === "radio") {
+        if (!values[element.name]) values[element.name] = [];
+        if (element.checked) values[element.name].push(element.value);
+      } else {
+        values[element.name] = element.value;
+      }
+    }
+
+    const hasSavedValues = Object.values(values).some((value) =>
+      Array.isArray(value) ? value.length > 0 : String(value || "").trim().length > 0,
+    );
+
+    try {
+      if (!hasSavedValues) {
+        window.localStorage.removeItem(draftStorageKey);
+        return;
+      }
+      window.localStorage.setItem(
+        draftStorageKey,
+        JSON.stringify({ currentStep: stepIndex, values }),
+      );
+    } catch {
+      // The form remains usable when browser storage is unavailable or full.
+    }
+  };
+
+  const transitionTo = (stepIndex, nextScreen, message) => {
+    window.clearTimeout(transitionTimerRef.current);
+    setValidationErrors([]);
+    setTransitionMessage(message);
+    setScreen("transition");
+
+    transitionTimerRef.current = window.setTimeout(() => {
+      setCurrentStep(stepIndex);
+      setScreen(nextScreen);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }, 1050);
+  };
+
+  const startApplication = () => {
+    transitionTo(0, "form", "Let’s get your application underway...");
+  };
+
+  const focusError = (field) => {
+    const target = formRef.current?.elements.namedItem(field);
+    if (!target) return;
+    const focusable = typeof target.focus === "function" ? target : target[0];
+    focusable?.focus?.();
+    focusable?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  };
+
+  const continueApplication = () => {
+    const errors = validateApplicationStep(currentStep, formRef.current);
+    if (errors.length > 0) {
+      setValidationErrors(errors);
+      focusError(errors[0].field);
+      return;
+    }
+
+    if (currentStep === steps.length - 1) {
+      storeDraft(currentStep);
+      transitionTo(currentStep, "complete", "Preparing your application completion...");
+      return;
+    }
+
+    const nextIndex = currentStep + 1;
+    storeDraft(nextIndex);
+    transitionTo(nextIndex, "form", steps[nextIndex].transitionMessage);
+  };
+
+  const goBack = () => {
+    setValidationErrors([]);
+    if (currentStep === 0) {
+      transitionTo(0, "welcome", "Returning to the welcome page...");
+      return;
+    }
+
+    const previousIndex = currentStep - 1;
+    storeDraft(previousIndex);
+    transitionTo(
+      previousIndex,
+      "form",
+      "Returning to " + steps[previousIndex].title.toLowerCase() + "...",
+    );
+  };
+
+  const reviewDeclaration = () => {
+    transitionTo(steps.length - 1, "form", "Returning to your declaration...");
+  };
 
   return (
-    <form className="space-y-5" noValidate onSubmit={(event) => event.preventDefault()}>
-      <Section
-        description="Tell us about the applicant business and the people behind it."
-        number="01"
-        title="Applicant details"
-      >
-        <ChoiceGroup
-          label="Structure of applicant"
-          name="applicant-structure"
-          options={[
-            "Proprietorship",
-            "Partnership firm",
-            "LLP",
-            "Private limited company",
-            "Public limited company",
-          ]}
-          type="radio"
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField id="applicant-business-name" label="Applicant / business name" />
-          <TextField id="applicant-proprietor-name" label="Proprietor name" />
-          <TextField id="applicant-partners" label="Partner names and profit-sharing ratios" />
-          <TextField
-            id="applicant-directors-shareholders"
-            label="Directors / shareholders and shareholding"
-          />
-        </div>
-        <AddressFields prefix="registered-office" title="Registered office address" />
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <TextField id="contact-telephone" label="Telephone" />
-          <TextField id="contact-mobile" label="Mobile" />
-          <TextField id="contact-email" label="Email address" />
-          <TextField id="applicant-gstin" label="GSTIN" />
-        </div>
-      </Section>
-
-      <Section
-        description="Select the product range and territory for which dealership is sought."
-        number="02"
-        title="Dealership requirements"
-      >
-        <ChoiceGroup
-          label="Dealership requirement type"
-          name="product-range"
-          options={["3-wheeler · E-rickshaw", "2-wheeler · E-scooter"]}
-        />
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField id="territory-district" label="Territory district" />
-          <TextField id="territory-state" label="Territory state" />
-        </div>
-      </Section>
-
-      <Section
-        description="Add current and previous business experience, including annual turnover."
-        number="03"
-        title="Existing business details"
-      >
-        <BusinessHistoryTable />
-      </Section>
-
-      <Section
-        description="Provide the dimensions, facility readiness, and property status for both sites."
-        number="04"
-        title="Proposed dealership infrastructure"
-      >
-        <SiteDetails
-          onPropertyStatusChange={setShowroomStatus}
-          prefix="showroom"
-          propertyStatus={showroomStatus}
-          title="Proposed showroom site"
-        />
-        <SiteDetails
-          onPropertyStatusChange={setWorkshopStatus}
-          prefix="workshop"
-          propertyStatus={workshopStatus}
-          title="Proposed workshop site"
-        />
-      </Section>
-
-      <Section
-        description="Estimate the proposed investment and where the investment will come from."
-        number="05"
-        title="Investment plan"
-      >
-        <InvestmentFields />
-      </Section>
-
-      <Section
-        description="List nearby competing dealerships and their estimated monthly sales."
-        number="06"
-        title="Competition information"
-      >
-        <CompetitionTable />
-      </Section>
-
-      <Section
-        description="Estimate annual unit sales for the first three financial years."
-        number="07"
-        title="Expected sales"
-      >
-        <SalesTable />
-      </Section>
-
-      <Section
-        description="Share your planned launch timeline and view of the local market."
-        number="08"
-        title="Business plan"
-      >
-        <div className="grid gap-5 sm:grid-cols-2">
-          <TextAreaField
-            id="business-launch-timeline"
-            label="Time required to establish and start operations"
-          />
-          <TextAreaField id="business-reason" label="Why do you want to take a Zelio dealership?" />
-          <TextAreaField id="business-challenges" label="Major challenges in your market" />
-          <TextAreaField id="business-opportunities" label="Major opportunities in your market" />
-          <TextAreaField
-            id="business-success-plan"
-            label="How will you make your dealership successful?"
-          />
-          <TextAreaField id="business-additional-info" label="Additional information" />
-        </div>
-      </Section>
-
-      <Section
-        description="Confirm the facilities and operating commitments you can meet."
-        number="09"
-        title="Compliance and proposed location"
-      >
-        <ChoiceGroup
-          label="Proposed location characteristics"
-          name="location-characteristics"
-          options={[
-            "Near an automobile / EV showroom cluster (within 300 metres)",
-            "Front row / prime main road location",
-            "Approach road / secondary main road location",
-            "Middle city / residential-commercial mixed zone",
-            "Outer city / peripheral area location",
-          ]}
-        />
-        <ChoiceGroup
-          label="Applicant confirmations"
-          name="applicant-confirmations"
-          options={[
-            "Sufficient space and infrastructure are available at the proposed site.",
-            "Willing to deposit the mutually agreed security amount.",
-            "Willing to meet minimum order and stock requirements.",
-          ]}
-        />
-        <TextField id="compliance-available-area" label="Available site area (sq. ft.)" />
-      </Section>
-
-      <DocumentsSection showroomStatus={showroomStatus} workshopStatus={workshopStatus} />
-
-      <Section
-        description="Confirm the declaration details for this dealership application."
-        number="11"
-        title="Declaration"
-      >
-        <p className="rounded-xl bg-slate-50 px-4 py-4 text-sm leading-6 text-slate-600">
-          I / We declare that the information provided in this application is true and complete to
-          the best of my / our knowledge, and acknowledge that supporting documents may be requested
-          during the review.
+    <div aria-busy={screen === "transition"} className="w-full">
+      {screen === "loading" ? (
+        <p className="py-16 text-center text-sm text-slate-500" role="status">
+          Restoring your saved application…
         </p>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <TextField id="declaration-place" label="Place" />
-          <TextField id="declaration-date" label="Date" type="date" />
-          <TextField id="declaration-name" label="Name of applicant / signatory" />
-          <TextField id="declaration-designation" label="Designation" />
-        </div>
-        <TextField id="declaration-signature" label="Signature and seal (signatory name)" />
-      </Section>
+      ) : null}
+      {screen === "welcome" ? <WelcomeScreen onStart={startApplication} /> : null}
+      {screen === "transition" ? <TransitionScreen message={transitionMessage} /> : null}
+      {screen === "complete" ? <CompletionScreen onReview={reviewDeclaration} /> : null}
 
-      <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-7">
-        <p className="max-w-2xl text-xs leading-5 text-slate-500">
-          This is a UI-only application form. Saving, validation, file uploads, and submission will
-          be connected in a later step.
+      <form
+        className="space-y-5"
+        hidden={screen !== "form"}
+        noValidate
+        onChange={() => storeDraft(currentStep)}
+        onSubmit={(event) => event.preventDefault()}
+        ref={formRef}
+      >
+        <section className="border border-slate-200 bg-white px-4 py-4 shadow-sm sm:px-7 sm:py-5">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                Zelio Dealer Partner Program
+              </p>
+              <h1 className="mt-1 text-xl font-bold tracking-tight text-slate-950 sm:text-2xl">
+                {steps[currentStep].title}
+              </h1>
+              <p className="mt-1 text-sm leading-5 text-slate-600">
+                {steps[currentStep].description}
+              </p>
+            </div>
+          </div>
+
+          <div
+            aria-label="Application progress"
+            aria-valuemax={steps.length}
+            aria-valuemin={1}
+            aria-valuenow={currentStep + 1}
+            className="mt-5 h-1.5 overflow-hidden bg-slate-100"
+            role="progressbar"
+          >
+            <span
+              className="block h-full bg-[#f4c400] transition-[width] duration-500 ease-out"
+              style={{ width: ((currentStep + 1) / steps.length) * 100 + "%" }}
+            />
+          </div>
+        </section>
+
+        {validationErrors.length > 0 ? (
+          <section
+            aria-live="assertive"
+            className="border-l-4 border-red-500 bg-red-50 px-4 py-3 text-sm text-red-900"
+            role="alert"
+          >
+            <h2 className="font-semibold">Please review this step</h2>
+            <ul className="mt-1 list-inside list-disc space-y-1">
+              {validationErrors.map((error, index) => (
+                <li key={error.field + "-" + index}>
+                  <button
+                    className="text-left underline decoration-red-300 underline-offset-2 hover:decoration-red-700"
+                    onClick={() => focusError(error.field)}
+                    type="button"
+                  >
+                    {fieldLabels[error.field] || error.field.replaceAll("-", " ")}: {error.message}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
+        <div className="space-y-5">
+          {steps.map((step, index) => (
+            <div hidden={index !== currentStep} key={step.id}>
+              <div className="mt-5">
+                <step.Component
+                  setShowroomStatus={setShowroomStatus}
+                  setWorkshopStatus={setWorkshopStatus}
+                  showroomStatus={showroomStatus}
+                  workshopStatus={workshopStatus}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {currentStep > 0 ? (
+            <Button
+              className="h-11 w-full rounded-lg border-slate-300 bg-white px-5 text-slate-800 hover:bg-slate-50 sm:w-auto"
+              onClick={goBack}
+              type="button"
+              variant="outline"
+            >
+              <ArrowLeft aria-hidden="true" />
+              Back
+            </Button>
+          ) : (
+            <span />
+          )}
+          <Button
+            className="h-11 w-full rounded-lg bg-[#f4c400] px-5 font-semibold text-slate-950 hover:bg-[#e8ba00] sm:w-auto"
+            onClick={continueApplication}
+            type="button"
+          >
+            {currentStep === steps.length - 1 ? "Finish application" : "Save & continue"}
+            <ArrowRight aria-hidden="true" />
+          </Button>
+        </div>
+        <p className="text-center text-xs leading-5 text-slate-500">
+          Your draft is saved in this browser on this device. Uploaded files are not saved; your
+          application has not been submitted to Zelio.
         </p>
-        <Button
-          className="h-11 shrink-0 rounded-lg bg-slate-300 px-5 text-slate-600"
-          disabled
-          type="button"
-        >
-          Submit application
-        </Button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
